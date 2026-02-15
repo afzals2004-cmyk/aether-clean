@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duplicate Scanner Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            /* Premium Theme Variables */
+            --primary: #6366f1;
+            /* Indigo */
+            --primary-dark: #4f46e5;
+            --bg-body: #f3f4f6;
+            --bg-sidebar: #111827;
+            /* Dark sidebar */
+            --text-sidebar: #9ca3af;
+            --text-sidebar-active: #ffffff;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-sidebar);
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Dashboard Grid */
+        .grid {
+            display: grid;
+            gap: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Stats Cards */
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .trend-up {
+            color: var(--danger);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend-down {
+            color: var(--success);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scan Input */
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .file-badge {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Loading */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="brand">
+            <i data-lucide="layers" size="24"></i>
+            DupScanner Pro
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="switchView('overview')">
+                <i data-lucide="layout-dashboard" size="20"></i> Overview
+            </div>
+            <div class="nav-item" onclick="switchView('analytics')">
+                <i data-lucide="bar-chart-2" size="20"></i> Analytics
+            </div>
+            <div class="nav-item" onclick="switchView('files')">
+                <i data-lucide="files" size="20"></i> File Explorer
+            </div>
+            <div class="nav-item" onclick="switchView('scan')">
+                <i data-lucide="scan-line" size="20"></i> New Scan
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Loading -->
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- 1. Overview View -->
+        <section id="view-overview" class="view-section active">
+            <header class="header">
+                <h1 class="title">Dashboard Overview</h1>
+                <p class="subtitle">Summary of your latest scan metrics.</p>
+            </header>
+
+            <div class="grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 24px;">
+                <div class="card">
+                    <div class="stat-label">Total Files Scanned</div>
+                    <div class="stat-value" id="ov-total-files">-</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Wasted Space</div>
+                    <div class="stat-value" style="color: var(--danger);" id="ov-wasted">-</div>
+                    <div class="trend-up"><i data-lucide="alert-circle" size="14"></i> Needs Cleanup</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Duplicate Groups</div>
+                    <div class="stat-value" id="ov-groups">-</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Efficiency Score</div>
+                    <div class="stat-value" style="color: var(--success);" id="ov-score">-</div>
+                </div>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 2fr 1fr;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Wasted Space by File Type</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-size"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top Offenders</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-count"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Analytics View -->
+        <section id="view-analytics" class="view-section">
+            <header class="header">
+                <h1 class="title">Deep Analytics</h1>
+                <p class="subtitle">Historical trends and directory hotspots.</p>
+            </header>
+
+            <div class="grid" style="grid-template-columns: 1fr;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Wasted Space Trend (History)</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-history"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Wasted Space by Directory</h3>
+                    </div>
+                    <div class="chart-container" style="height: 400px;">
+                        <canvas id="chart-dir"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Files View (Pagination) -->
+        <section id="view-files" class="view-section">
+            <header class="header">
+                <h1 class="title">File Explorer</h1>
+                <p class="subtitle">Detailed list of duplicate groups.</p>
+            </header>
+
+            <div class="card">
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn" onclick="loadFiles('name_size')">All Duplicates</button>
+                    <!-- Add more filters if needed -->
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table id="files-table">
+                        <thead>
+                            <tr>
+                                <th>Group / Name</th>
+                                <th>Count</th>
+                                <th>Size</th>
+                                <th>Total Wasted</th>
+                                <th>Paths</th>
+                            </tr>
+                        </thead>
+                        <tbody id="files-body"></tbody>
+                    </table>
+                </div>
+
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+                    <div style="color: var(--text-muted);" id="pagination-info">Page 1</div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" id="btn-prev" onclick="changePage(-1)">Previous</button>
+                        <button class="btn" id="btn-next" onclick="changePage(1)">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Scan View -->
+        <section id="view-scan" class="view-section">
+            <header class="header">
+                <h1 class="title">New Scan</h1>
+                <p class="subtitle">Start a new analysis on your local drive.</p>
+            </header>
+
+            <div class="card" style="max-width: 600px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 500;">Directory Path</label>
+                <div class="input-group">
+                    <input type="text" id="scan-path" value="C:\Users" placeholder="e.g. C:\Work">
+                    <button class="btn btn-primary" onclick="startScan()">
+                        <i data-lucide="play" size="18"></i> Start Scan
+                    </button>
+                </div>
+
+                <div id="scan-status-area" style="margin-top: 30px; display: none;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span id="scan-msg">Scanning...</span>
+                        <span id="scan-pct">0%</span>
+                    </div>
+                    <div style="height: 8px; background: var(--bg-body); border-radius: 4px; overflow: hidden;">
+                        <div id="scan-bar"
+                            style="height: 100%; width: 0%; background: var(--primary); transition: width 0.3s;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // State
+        let currentReport = null;
+        let currentPage = 1;
+        let chartInstances = {};
+
+        // On Load
+        window.addEventListener('load', async () => {
+            await loadInitialData();
+        });
+
+        async function loadInitialData() {
+            showLoader(true);
+            try {
+                // Get Latest Report
+                const res = await fetch('/api/duplicates/reports');
+                const reports = await res.json();
+
+                if (reports.length > 0) {
+                    currentReport = reports[0].filename;
+                    await loadOverview();
+                    loadHistory(); // Load lazily
+                    loadDirectoryStats(); // Load lazily
+                } else {
+                    switchView('scan'); // No data, go to scan
+                }
+            } catch (e) { console.error(e); }
+            showLoader(false);
+        }
+
+        // --- Navigation ---
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active'); // Simpler highlighting
+
+            if (viewId === 'files') loadFiles();
+        }
+
+        // --- Overview Logic ---
+        async function loadOverview() {
+            if (!currentReport) return;
+            const res = await fetch(`/api/duplicates/report/${currentReport}/summary`);
+            const data = await res.json();
+            const s = data.summary;
+
+            // KPIs
+            document.getElementById('ov-total-files').innerText = s.total_files_scanned.toLocaleString();
+            document.getElementById('ov-wasted').innerText = s.total_wasted_space_formatted;
+            document.getElementById('ov-groups').innerText = s.total_duplicate_groups.toLocaleString();
+            document.getElementById('ov-score').innerText = (100 - s.duplicate_percentage).toFixed(1) + '%'; // Fake efficiency score
+
+            // Charts
+            renderChart('chart-size', 'doughnut', {
+                labels: data.charts.extensions_by_size.labels,
+                datasets: [{
+                    data: data.charts.extensions_by_size.data,
+                    backgroundColor: ['#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe', '#e0e7ff']
+                }]
+            });
+
+            renderChart('chart-count', 'bar', {
+                labels: data.charts.extensions_by_count.labels,
+                datasets: [{
+                    label: 'Count',
+                    data: data.charts.extensions_by_count.data,
+                    backgroundColor: '#6366f1',
+                    borderRadius: 4
+                }]
+            });
+        }
+
+        // --- Analytics Logic ---
+        async function loadHistory() {
+            const res = await fetch('/api/analytics/history');
+            const data = await res.json();
+
+            renderChart('chart-history', 'line', {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: 'Wasted Space (Bytes)',
+                    data: data.map(d => d.wasted_space_bytes),
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            });
+        }
+
+        async function loadDirectoryStats() {
+            if (!currentReport) return;
+            const res = await fetch(`/api/analytics/directory/${currentReport}`);
+            const data = await res.json();
+
+            renderChart('chart-dir', 'bar', {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Wasted Bytes',
+                    data: data.datasets[0].data,
+                    backgroundColor: '#f59e0b',
+                    borderRadius: 4,
+                    indexAxis: 'y' // Horizontal bar
+                }]
+            }, { indexAxis: 'y' });
+        }
+
+        // --- File Explorer Logic ---
+        async function loadFiles() {
+            if (!currentReport) return;
+            showLoader(true);
+            const res = await fetch(`/api/duplicates/report/${currentReport}/groups?type=name_size&page=${currentPage}&limit=50`);
+            const data = await res.json();
+
+            const tbody = document.getElementById('files-body');
+            tbody.innerHTML = '';
+
+            data.groups.forEach(g => {
+                const paths = g.files.map(f => `<div style="font-size:0.8rem; margin-top:2px; color:var(--text-muted);">${f.path}</div>`).join('');
+                const row = `
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;">${g.normalized_name}</div>
+                            ${paths} <!-- Showing limited paths in real app would be better -->
+                        </td>
+                        <td><span class="file-badge">${g.file_count}</span></td>
+                        <td>${g.file_size_formatted}</td>
+                        <td style="color:var(--danger); font-weight:600;">${g.wasted_space_formatted}</td>
+                        <td>
+                             <button class="btn" style="padding:4px 8px; font-size:0.8rem;" onclick="openPath('${g.files[0].path.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">Open</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            document.getElementById('pagination-info').innerText = `Page ${data.pagination.page} of ${data.pagination.total_pages}`;
+            showLoader(false);
+        }
+
+        function changePage(delta) {
+            currentPage += delta;
+            if (currentPage < 1) currentPage = 1;
+            loadFiles();
+        }
+
+        // --- Scan Logic ---
+        let pollInterval = null;
+        async function startScan() {
+            const path = document.getElementById('scan-path').value;
+            if (!path) return;
+
+            document.getElementById('scan-status-area').style.display = 'block';
+            await fetch('/api/duplicates/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ path, detect_by_name: true, detect_by_size: true })
+            });
+
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(async () => {
+                const res = await fetch('/api/duplicates/status');
+                const s = await res.json();
+
+                document.getElementById('scan-pct').innerText = s.progress + '%';
+                document.getElementById('scan-bar').style.width = s.progress + '%';
+                document.getElementById('scan-msg').innerText = s.status_message;
+
+                if (!s.is_scanning && s.progress === 100) {
+                    clearInterval(pollInterval);
+                    setTimeout(() => window.location.reload(), 1000); // Reload to fetch fresh data
+                }
+            }, 1000);
+        }
+
+        async function openPath(path) {
+            await fetch('/api/open-path', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ path })
+            });
+        }
+
+        // --- Helpers ---
+        function showLoader(show) {
+            document.getElementById('loader').style.display = show ? 'flex' : 'none';
+        }
+
+        function renderChart(id, type, data, extraOptions = {}) {
+            const ctx = document.getElementById(id).getContext('2d');
+            if (chartInstances[id]) chartInstances[id].destroy();
+
+            chartInstances[id] = new Chart(ctx, {
+                type: type,
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: type !== 'bar' && type !== 'line' } },
+                    ...extraOptions
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

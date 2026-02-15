@@ -1,0 +1,67 @@
+================================================================================
+PACKAGE FOR DUPLICATE SCANNER - FILES TO SHARE
+================================================================================
+
+To run the duplicate scanner on another PC, share these files:
+
+ESSENTIAL FILES (Minimum Required):
+-----------------------------------
+✓ duplicate_scanner.py
+✓ web_viewer.py
+✓ requirements.txt
+✓ templates/duplicates.html
+
+RECOMMENDED (For Better Experience):
+-------------------------------------
+✓ static/css/style.css
+✓ start_duplicate_scanner.bat
+
+OPTIONAL (Documentation):
+-------------------------
+- SETUP_GUIDE.md
+- README.md
+
+================================================================================
+QUICK SETUP ON OTHER PC:
+================================================================================
+
+1. Copy all files to a folder (e.g., C:\DuplicateScanner\)
+
+2. Open Command Prompt in that folder and run:
+   pip install -r requirements.txt
+
+3. Start the server:
+   python web_viewer.py
+   OR double-click: start_duplicate_scanner.bat
+
+4. Open browser: http://localhost:5000/duplicates
+
+5. Enter path to scan and click "Start Scan"
+
+================================================================================
+FOLDER STRUCTURE ON OTHER PC:
+================================================================================
+
+DuplicateScanner/
+├── duplicate_scanner.py          ← REQUIRED
+├── web_viewer.py                  ← REQUIRED
+├── requirements.txt               ← REQUIRED
+├── start_duplicate_scanner.bat   ← OPTIONAL (but helpful)
+├── templates/
+│   └── duplicates.html           ← REQUIRED
+└── static/
+    └── css/
+        └── style.css             ← RECOMMENDED
+
+The scanner will automatically create:
+- duplicate_reports/ folder (for storing scan results)
+
+================================================================================
+SYSTEM REQUIREMENTS:
+================================================================================
+
+- Python 3.7 or higher
+- Windows OS (for file path opening)
+- Internet connection (for pip install)
+
+================================================================================

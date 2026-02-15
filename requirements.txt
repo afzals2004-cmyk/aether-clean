@@ -1,0 +1,16 @@
+# Server Data Analyzer - Requirements
+# All operations are read-only - no data modification or deletion
+
+# Core dependencies (Python standard library is sufficient for analysis)
+# No external dependencies required for basic functionality
+
+# Web Viewer (optional - for viewing reports in browser)
+Flask>=3.0.0
+
+# Optional: For enhanced reporting (uncomment if needed)
+# pandas>=2.0.0
+# matplotlib>=3.7.0
+
+# Note: The analyzer uses only Python standard library to ensure
+# maximum compatibility and minimal dependencies.
+# Flask is only needed for the web viewer.
